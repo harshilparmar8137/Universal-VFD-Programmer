@@ -14,7 +14,8 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - uses: android-actions/setup-android@v3
+      # GitHub's Ubuntu runner already includes Android SDK and ANDROID_HOME.
+      # Avoid the extra setup-android action, which failed in the previous run.
       - uses: gradle/actions/setup-gradle@v4
       - name: Build debug APK
         run: gradle --no-daemon assembleDebug

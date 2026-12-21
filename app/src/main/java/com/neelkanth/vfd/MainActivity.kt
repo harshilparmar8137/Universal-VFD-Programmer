@@ -1,0 +1,166 @@
+package com.neelkanth.vfd
+
+import android.app.Activity
+import android.os.Bundle
+import android.content.Intent
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.graphics.Typeface
+import android.net.Uri
+import android.view.ViewGroup
+import android.widget.*
+
+data class Param(val code:String, val value:String, val description:String)
+data class Drive(val brand:String, val model:String, val application:String, val params:List<Param>)
+
+class MainActivity : Activity() {
+    private val drives = listOf(
+        Drive("ABB","ACS380","Hoist / Crane", listOf(
+            Param("96.06","Factory reset","Restore defaults – verify exact reset procedure in ABB manual"),
+            Param("99.04","Vector","Motor control mode"),
+            Param("99.06","Motor nameplate A","Rated motor current"),
+            Param("99.07","Motor nameplate V","Rated motor voltage"),
+            Param("99.08","Motor nameplate Hz","Rated motor frequency"),
+            Param("99.09","Motor nameplate RPM","Rated motor speed"),
+            Param("99.10","Motor nameplate kW","Rated motor power"),
+            Param("20.01","3","Start forward / reverse"),
+            Param("10.24","22 (verify)","Mechanical brake control / RO1"),
+            Param("21.01","2","Vector start mode"),
+            Param("22.22","2","DI1 constant speed select"),
+            Param("22.23","3","DI2 constant speed select"),
+            Param("22.24","4","DI3 constant speed select"),
+            Param("23.12","1 sec","Acceleration 1"),
+            Param("23.13","1 sec","Deceleration 1")
+        )),
+        Drive("Yaskawa","GA700","Hoist / CT-LT", listOf(
+            Param("A1-02","2","Control method"), Param("B1-01","0","Reference selection"),
+            Param("C1-01","3","Acceleration time"), Param("C1-02","3","Deceleration time"),
+            Param("C3-04","1","Slip gain"), Param("D1-01","50","Frequency reference 1"),
+            Param("D1-02","15","Speed reference 2"), Param("E1-01","415","Input voltage"),
+            Param("E1-04","50","Maximum output frequency"), Param("E1-05","415","Maximum voltage"),
+            Param("E1-06","50","Base frequency"), Param("E2-01","Motor nameplate A","Motor rated current"),
+            Param("H1-05","0","Brake feedback S5 – bypass note in supplied sheet"),
+            Param("H2-01","21","M1-M2 brake contactor assignment"),
+            Param("L8-05","1","Input phase loss"), Param("L8-07","1","Output phase loss"),
+            Param("S1-54","1","Enable brake command")
+        )),
+        Drive("Schneider","ATV310","CT / LT", listOf(
+            Param("301","50 Hz IEC","Standard motor frequency"), Param("401","Terminal","Reference channel 1"),
+            Param("501.0","1 or 3 sec","Acceleration"), Param("501.1","1 or 2 sec","Deceleration"),
+            Param("512.0","5 Hz","Low speed"), Param("512.2","50 Hz","High speed"),
+            Param("100","00","Macro configuration"), Param("202","00","2-wire control"),
+            Param("205","02","R1 assignment – Drive run"), Param("302","Nameplate kW","Motor power"),
+            Param("304","Nameplate V","Motor voltage"), Param("305","Nameplate A","Motor current"),
+            Param("306","Nameplate Hz","Motor frequency"), Param("307","Nameplate RPM","Motor speed"),
+            Param("318","01","Auto tuning command – verify before use")
+        )),
+        Drive("Schneider","ATV320","M.H / A.H Hoist", listOf(
+            Param("LAC","EPR","Access level"), Param("CFG","HST","Hoisting macro"),
+            Param("ACC","1 or 3 sec","Acceleration"), Param("DEC","1 or 2 sec","Deceleration"),
+            Param("LSP","5 Hz","Low speed"), Param("HSP","50 Hz","High speed"),
+            Param("ITH","Motor current × 1.2/1.5","Thermal current – supplied sheet notes post-load test ×1.1"),
+            Param("BFR","50 Hz","Standard motor frequency"), Param("NPR","Nameplate kW","Rated motor power"),
+            Param("UNS","Nameplate V","Rated motor voltage"), Param("NCR","Nameplate A","Rated motor current"),
+            Param("FRS","Nameplate Hz","Rated motor frequency"), Param("NSP","Nameplate RPM","Rated motor speed"),
+            Param("TUN","YES","Auto tuning"), Param("TUS","DONE","Auto tuning status")
+        )),
+        Drive("Schneider","ATV340","M.H Heavy Duty", listOf(
+            Param("Reference","See supplied workbook","The uploaded sheet contains a model heading only; add verified settings from manual")
+        )),
+        Drive("Schneider","ATV71","Hoist", listOf(
+            Param("LAC","Expert","Access level"), Param("CFG","Hoisting","Macro configuration"),
+            Param("ACC","1 sec","Acceleration"), Param("DEC","1 sec","Deceleration"),
+            Param("LSP","5","Low speed"), Param("HSP","50.0 Hz","High speed"),
+            Param("ITH","Motor current × 1.5","Motor thermal current – verify against motor/drive"),
+            Param("CLI","61.5 (sheet value)","Current limit – adjust to application"),
+            Param("BFR","50 Hz","Standard motor frequency"), Param("NPR","Nameplate kW","Rated motor power"),
+            Param("UNS","Nameplate V","Rated motor voltage"), Param("NCR","Nameplate A","Rated motor current"),
+            Param("FRS","50 Hz","Rated motor frequency"), Param("NSP","Nameplate RPM","Rated motor speed"),
+            Param("TFR","50 Hz / FVC note 55 Hz","Maximum frequency"), Param("TUN","YES","Auto tuning"),
+            Param("CTT","SVC / FVC","Motor control type – encoder procedure required for FVC")
+        )),
+        Drive("Yaskawa","V1000","CT / LT", listOf(
+            Param("B1-01","0","Reference selection"), Param("C1-01","3","Acceleration time"),
+            Param("C1-02","3","Deceleration time"), Param("C6-01","0","Heavy duty selection"),
+            Param("D1-01","50","Frequency reference 1"), Param("D1-02","15","Frequency reference 2"),
+            Param("D1-03","15","Frequency reference 3"), Param("E1-01","415","Input voltage"),
+            Param("E1-04","50","Maximum output frequency"), Param("E1-05","415","Maximum voltage"),
+            Param("E1-06","50","Base frequency"), Param("E2-01","Motor nameplate A","Motor rated current"),
+            Param("H2-01","0","Brake relay MA-MC terminal"), Param("L3-04","0","Enable braking resistor")
+        ))
+    )
+
+    private lateinit var listBox: LinearLayout
+    private lateinit var modelSpinner: Spinner
+    private lateinit var searchBox: EditText
+    private var selected = drives[0]
+    private var visibleParams: List<Param> = selected.params
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(20,20,20,12); setBackgroundColor(0xFFF4F6F8.toInt()) }
+        val title = TextView(this).apply { text = "UNIVERSAL VFD PROGRAMMER"; textSize=21f; setTypeface(null,Typeface.BOLD); setTextColor(0xFF102A43.toInt()) }
+        root.addView(title)
+        root.addView(TextView(this).apply { text="Parameter Library • Backup • Compare • Manual Search"; textSize=13f; setPadding(0,6,0,14) })
+        modelSpinner = Spinner(this)
+        modelSpinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, drives.map { "${it.brand} ${it.model} — ${it.application}" })
+        root.addView(modelSpinner)
+        searchBox = EditText(this).apply { hint="Search parameter code or description"; singleLine=true }
+        root.addView(searchBox)
+        val actions = LinearLayout(this).apply { orientation=LinearLayout.HORIZONTAL }
+        fun action(label:String, fn:()->Unit) { val b=Button(this).apply { text=label; textSize=10f; setOnClickListener { fn() } }; actions.addView(b, LinearLayout.LayoutParams(0,ViewGroup.LayoutParams.WRAP_CONTENT,1f)) }
+        action("SAVE / COPY") { copyBackup() }
+        action("MANUAL") { openManual() }
+        action("COMPARE") { Toast.makeText(this,"Select a model and use saved text backups for comparison. Live compare is not connected yet.",Toast.LENGTH_LONG).show() }
+        root.addView(actions)
+        val warning = TextView(this).apply { text="REFERENCE SETTINGS ONLY. Confirm every value and register address in the exact manufacturer manual before writing to a live drive."; textSize=12f; setTextColor(0xFF9B1C1C.toInt()); setPadding(8,8,8,8) }
+        root.addView(warning)
+        val scroll = ScrollView(this)
+        listBox = LinearLayout(this).apply { orientation=LinearLayout.VERTICAL }
+        scroll.addView(listBox)
+        root.addView(scroll, LinearLayout.LayoutParams(-1,0,1f))
+        setContentView(root)
+        modelSpinner.onItemSelectedListener = object: AdapterView.OnItemSelectedListener {
+            override fun onNothingSelected(parent:AdapterView<*>?) {}
+            override fun onItemSelected(parent:AdapterView<*>?, view:android.view.View?, position:Int, id:Long) { selected=drives[position]; render() }
+        }
+        searchBox.addTextChangedListener(object: android.text.TextWatcher {
+            override fun beforeTextChanged(s:CharSequence?,start:Int,count:Int,after:Int) {}
+            override fun onTextChanged(s:CharSequence?,start:Int,before:Int,count:Int) { render() }
+            override fun afterTextChanged(s:android.text.Editable?) {}
+        })
+        render()
+    }
+
+    private fun render() {
+        listBox.removeAllViews()
+        visibleParams = selected.params.filter { (it.code+" "+it.description+" "+it.value).contains(searchBox.text.toString(),true) }
+        visibleParams.forEach { p ->
+            val card = TextView(this).apply {
+                text="${p.code}     VALUE: ${p.value}\n${p.description}"
+                textSize=14f; setTextColor(0xFF243B53.toInt()); setPadding(14,14,14,14)
+                setBackgroundColor(0xFFFFFFFF.toInt())
+            }
+            val lp=LinearLayout.LayoutParams(-1,ViewGroup.LayoutParams.WRAP_CONTENT); lp.setMargins(0,5,0,5)
+            listBox.addView(card,lp)
+        }
+        if(visibleParams.isEmpty()) listBox.addView(TextView(this).apply { text="No matching parameter"; setPadding(12,12,12,12) })
+    }
+
+    private fun backupText():String = buildString {
+        append("Universal VFD Programmer Backup\nDrive: ${selected.brand} ${selected.model}\nApplication: ${selected.application}\n\n")
+        visibleParams.forEach { append("${it.code},${it.value},${it.description}\n") }
+    }
+    private fun copyBackup() {
+        val text=backupText()
+        val cm=getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        cm.setPrimaryClip(ClipData.newPlainText("VFD parameter backup",text))
+        val intent=Intent(Intent.ACTION_SEND).apply { type="text/plain"; putExtra(Intent.EXTRA_SUBJECT,"VFD Backup ${selected.model}"); putExtra(Intent.EXTRA_TEXT,text) }
+        startActivity(Intent.createChooser(intent,"Save or share parameter backup"))
+    }
+    private fun openManual() {
+        val q=Uri.encode("${selected.brand} ${selected.model} official programming manual PDF")
+        startActivity(Intent(Intent.ACTION_VIEW,Uri.parse("https://www.google.com/search?q=$q")))
+    }
+}

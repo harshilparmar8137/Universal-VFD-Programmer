@@ -106,7 +106,7 @@ class MainActivity : Activity() {
         modelSpinner = Spinner(this)
         modelSpinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, drives.map { "${it.brand} ${it.model} — ${it.application}" })
         root.addView(modelSpinner)
-        searchBox = EditText(this).apply { hint="Search parameter code or description"; singleLine=true }
+        searchBox = EditText(this).apply { hint="Search parameter code or description"; setSingleLine(true) }
         root.addView(searchBox)
         val actions = LinearLayout(this).apply { orientation=LinearLayout.HORIZONTAL }
         fun action(label:String, fn:()->Unit) { val b=Button(this).apply { text=label; textSize=10f; setOnClickListener { fn() } }; actions.addView(b, LinearLayout.LayoutParams(0,ViewGroup.LayoutParams.WRAP_CONTENT,1f)) }

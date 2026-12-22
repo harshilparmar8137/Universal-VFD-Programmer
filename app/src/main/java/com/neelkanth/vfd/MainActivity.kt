@@ -255,6 +255,7 @@ class MainActivity : Activity() {
         val actions = LinearLayout(this).apply { orientation=LinearLayout.HORIZONTAL }
         fun action(label:String, fn:()->Unit) { val b=Button(this).apply { text=label; textSize=10f; setOnClickListener { fn() } }; actions.addView(b, LinearLayout.LayoutParams(0,ViewGroup.LayoutParams.WRAP_CONTENT,1f)) }
         action("SAVE / COPY") { copyBackup() }
+        action("CRANE FOLDERS") { CraneBackupFolders(this).show { Pair(selected.brand + " " + selected.model, backupText()) } }
         action("MANUAL") { openManual() }
         action("COMPARE") { Toast.makeText(this,"Select a model and use saved text backups for comparison. Live compare is not connected yet.",Toast.LENGTH_LONG).show() }
         root.addView(actions)

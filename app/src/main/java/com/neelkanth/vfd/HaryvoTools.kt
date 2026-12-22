@@ -49,7 +49,7 @@ object HaryvoTools {
                 val power = hp.text.toString().toDoubleOrNull()
                 val poleCount = poles.text.toString().toIntOrNull()
                 val freq = hz.text.toString().toDoubleOrNull()
-                if (power == null || power <= 0 || poleCount !in listOf(2,4,6,8) || freq == null || freq <= 0) {
+                if (power == null || power <= 0 || poleCount == null || poleCount !in listOf(2,4,6,8) || freq == null || freq <= 0) {
                     result(a, "Enter valid HP, poles (2/4/6/8) and frequency.")
                 } else {
                     val kw = power * 0.746
@@ -83,7 +83,7 @@ object HaryvoTools {
                 val factor = pf.text.toString().toDoubleOrNull()
                 val efficiency = eff.text.toString().toDoubleOrNull()
                 if (power == null || v == null || factor == null || efficiency == null ||
-                    power <= 0 || v <= 0 || factor !in 0.01..1.0 || efficiency !in 0.01..1.0) {
+                    power <= 0 || v <= 0 || factor <= 0.0 || factor > 1.0 || efficiency <= 0.0 || efficiency > 1.0) {
                     result(a, "Enter valid values. PF and efficiency must be between 0 and 1.")
                 } else {
                     val amps = power * 1000.0 / (kotlin.math.sqrt(3.0) * v * factor * efficiency)

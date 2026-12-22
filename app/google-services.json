@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "147644831469",
+    "project_id": "haryvo-a5605",
+    "storage_bucket": "haryvo-a5605.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:147644831469:android:6964d9546fe8afdf181ee4",
+        "android_client_info": {
+          "package_name": "com.neelkanth.vfd"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDlvFHx4YaTjlFq9ftqvTlsW6lV61q513Y"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

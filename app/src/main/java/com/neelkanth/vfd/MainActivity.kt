@@ -280,44 +280,70 @@ class MainActivity : Activity() {
     }
 
     private fun showMainApp() {
-        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(20,20,20,12); setBackgroundColor(0xFFF4F6F8.toInt()) }
-        val title = TextView(this).apply { text = "UNIVERSAL VFD PROGRAMMER"; textSize=21f; setTypeface(null,Typeface.BOLD); setTextColor(0xFF102A43.toInt()) }
-        root.addView(title)
-        root.addView(TextView(this).apply { text="Parameter Library • Backup • Compare • Manual Search"; textSize=13f; setPadding(0,6,0,14) })
-        modelSpinner = Spinner(this)
-        modelSpinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, drives.map { "${it.brand} ${it.model} — ${it.application}" })
-        root.addView(modelSpinner)
-        searchBox = EditText(this).apply { hint="Search parameter code or description"; setSingleLine(true) }
-        root.addView(searchBox)
-        val actions = LinearLayout(this).apply { orientation=LinearLayout.HORIZONTAL }
-        fun action(label:String, fn:()->Unit) { val b=Button(this).apply { text=label; textSize=10f; setOnClickListener { fn() } }; actions.addView(b, LinearLayout.LayoutParams(0,ViewGroup.LayoutParams.WRAP_CONTENT,1f)) }
-        action("SAVE / COPY") { copyBackup() }
-        action("CRANE FOLDERS") { CraneBackupFolders(this).show { Pair(selected.brand + " " + selected.model, backupText()) } }
-        action("MANUAL") { openManual() }
-        action("COMPARE") { Toast.makeText(this,"Select a model and use saved text backups for comparison. Live compare is not connected yet.",Toast.LENGTH_LONG).show() }
-        root.addView(actions)
-        val toolsRow = LinearLayout(this).apply { orientation=LinearLayout.HORIZONTAL }
-        fun toolAction(label:String, fn:()->Unit) {
-            val b=Button(this).apply { text=label; textSize=10f; isAllCaps=false; setOnClickListener { fn() } }
-            toolsRow.addView(b, LinearLayout.LayoutParams(0,ViewGroup.LayoutParams.WRAP_CONTENT,1f))
-        }
-        toolAction("MOTOR CALC") { HaryvoTools.motorCalculator(this) }
-        toolAction("FAULTS") { HaryvoTools.faultLibrary(this) }
-        toolAction("ELECTRICAL") { HaryvoTools.electricalCalculator(this) }
-        toolAction("INSPECTION") { HaryvoTools.inspection(this) }
-        root.addView(toolsRow)
-        val warning = TextView(this).apply { text="REFERENCE SETTINGS ONLY. Confirm every value and register address in the exact manufacturer manual before writing to a live drive."; textSize=12f; setTextColor(0xFF9B1C1C.toInt()); setPadding(8,8,8,8) }
-        root.addView(warning)
+        val bg = 0xFF080D16.toInt()
+        val surface = 0xFF121C2B.toInt()
+        val gold = 0xFFFFC928.toInt()
+        val white = 0xFFF4F7FB.toInt()
+        val muted = 0xFF9AA9BC.toInt()
+        val root = LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(18,18,18,10); setBackgroundColor(bg) }
         val scroll = ScrollView(this)
-        listBox = LinearLayout(this).apply { orientation=LinearLayout.VERTICAL }
-        scroll.addView(listBox)
-        root.addView(scroll, LinearLayout.LayoutParams(-1,0,1f))
-        setContentView(root)
-        modelSpinner.onItemSelectedListener = object: AdapterView.OnItemSelectedListener {
-            override fun onNothingSelected(parent:AdapterView<*>?) {}
-            override fun onItemSelected(parent:AdapterView<*>?, view:android.view.View?, position:Int, id:Long) { selected=drives[position]; render() }
+        val content = LinearLayout(this).apply { orientation=LinearLayout.VERTICAL }
+        val header = LinearLayout(this).apply { orientation=LinearLayout.HORIZONTAL; gravity=android.view.Gravity.CENTER_VERTICAL; setPadding(0,4,0,18) }
+        header.addView(logoView(54), LinearLayout.LayoutParams(58,58))
+        val brand = LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(12,0,0,0) }
+        brand.addView(TextView(this).apply { text="HARYVO"; textSize=23f; letterSpacing=0.12f; setTypeface(Typeface.create("sans-serif-black",Typeface.BOLD)); setTextColor(white) })
+        brand.addView(TextView(this).apply { text="UNIVERSAL VFD PROGRAMMER"; textSize=10f; letterSpacing=0.08f; setTextColor(gold) })
+        header.addView(brand)
+        content.addView(header)
+        content.addView(TextView(this).apply { text="DRIVE PARAMETER LIBRARY"; textSize=12f; letterSpacing=0.1f; setTypeface(null,Typeface.BOLD); setTextColor(gold); setPadding(0,6,0,8) })
+        modelSpinner = Spinner(this).apply {
+            adapter=ArrayAdapter(this@MainActivity,android.R.layout.simple_spinner_dropdown_item,drives.map { "${it.brand} ${it.model} — ${it.application}" })
+            setBackgroundColor(0xFFFFFFFF.toInt())
         }
-        searchBox.addTextChangedListener(object: android.text.TextWatcher {
+        content.addView(modelSpinner,LinearLayout.LayoutParams(-1,52))
+        searchBox = EditText(this).apply {
+            hint="Search parameter code or description"; setSingleLine(true); textSize=14f; setPadding(14,8,14,8)
+            setTextColor(white); setHintTextColor(muted)
+            background=android.graphics.drawable.GradientDrawable().apply { setColor(surface); cornerRadius=16f; setStroke(1,0xFF34445A.toInt()) }
+        }
+        content.addView(searchBox,LinearLayout.LayoutParams(-1,50).apply { topMargin=10; bottomMargin=12 })
+        fun makeButton(label:String, sub:String, fn:()->Unit) = Button(this).apply {
+            text="$label\n$sub"; isAllCaps=false; textSize=11f; setTypeface(null,Typeface.BOLD); setTextColor(white)
+            gravity=android.view.Gravity.CENTER
+            background=android.graphics.drawable.GradientDrawable().apply { setColor(surface); cornerRadius=18f; setStroke(1,0xFF34445A.toInt()) }
+            setOnClickListener { fn() }
+        }
+        fun addRow(a:Button,b:Button) {
+            val row=LinearLayout(this).apply { orientation=LinearLayout.HORIZONTAL }
+            row.addView(a,LinearLayout.LayoutParams(0,72,1f))
+            row.addView(b,LinearLayout.LayoutParams(0,72,1f).apply { leftMargin=8 })
+            content.addView(row,LinearLayout.LayoutParams(-1,76).apply { bottomMargin=8 })
+        }
+        addRow(makeButton("SAVE / COPY","Parameter backup") { copyBackup() },
+            makeButton("CRANE FOLDERS","Saved records") { CraneBackupFolders(this).show { Pair(selected.brand+" "+selected.model,backupText()) } })
+        addRow(makeButton("MANUAL","Find official manual") { openManual() },
+            makeButton("COMPARE","Saved backup compare") { Toast.makeText(this,"Live drive compare is not connected yet.",Toast.LENGTH_LONG).show() })
+        content.addView(TextView(this).apply { text="ENGINEERING TOOLS"; textSize=12f; letterSpacing=0.1f; setTypeface(null,Typeface.BOLD); setTextColor(gold); setPadding(0,10,0,8) })
+        addRow(makeButton("MOTOR CALCULATOR","HP • kW • RPM") { HaryvoTools.motorCalculator(this) },
+            makeButton("FAULT LIBRARY","Starter fault guide") { HaryvoTools.faultLibrary(this) })
+        addRow(makeButton("ELECTRICAL TOOLS","3-phase current") { HaryvoTools.electricalCalculator(this) },
+            makeButton("INSPECTION","Checklist & report") { HaryvoTools.inspection(this) })
+        content.addView(TextView(this).apply {
+            text="REFERENCE DATA ONLY • Verify settings against the exact drive model, firmware and manufacturer manual before applying."
+            textSize=11f; setTextColor(0xFFFFB4A9.toInt()); setPadding(12,10,12,12)
+            background=android.graphics.drawable.GradientDrawable().apply { setColor(0xFF2A1A20.toInt()); cornerRadius=12f }
+        })
+        content.addView(TextView(this).apply { text="PARAMETER RESULTS"; textSize=12f; letterSpacing=0.08f; setTypeface(null,Typeface.BOLD); setTextColor(gold); setPadding(0,14,0,8) })
+        listBox=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL }
+        content.addView(listBox)
+        scroll.addView(content)
+        root.addView(scroll,LinearLayout.LayoutParams(-1,0,1f))
+        setContentView(root)
+        modelSpinner.onItemSelectedListener=object:AdapterView.OnItemSelectedListener {
+            override fun onNothingSelected(parent:AdapterView<*>?) {}
+            override fun onItemSelected(parent:AdapterView<*>?,view:android.view.View?,position:Int,id:Long) { selected=drives[position]; render() }
+        }
+        searchBox.addTextChangedListener(object:android.text.TextWatcher {
             override fun beforeTextChanged(s:CharSequence?,start:Int,count:Int,after:Int) {}
             override fun onTextChanged(s:CharSequence?,start:Int,before:Int,count:Int) { render() }
             override fun afterTextChanged(s:android.text.Editable?) {}

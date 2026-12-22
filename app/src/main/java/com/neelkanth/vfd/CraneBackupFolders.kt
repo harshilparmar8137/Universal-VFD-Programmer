@@ -83,6 +83,8 @@ class CraneBackupFolders(private val activity: Activity) {
         dialog.show()
     }
 
+    private fun syncIfSignedIn() { if (FirebaseAuth.getInstance().currentUser != null) uploadCloud() }
+
     private fun uploadCloud() {
         val user = FirebaseAuth.getInstance().currentUser ?: run { Toast.makeText(activity, "Sign in first", Toast.LENGTH_SHORT).show(); return }
         val payload = hashMapOf<String, Any>("foldersJson" to load().toString(), "updatedAt" to FieldValue.serverTimestamp())
@@ -119,6 +121,7 @@ class CraneBackupFolders(private val activity: Activity) {
                     else {
                         all.put(JSONObject().put("sr", sr).put("backups", JSONArray()))
                         save(all)
+                        syncIfSignedIn()
                         Toast.makeText(activity, "Crane folder created", Toast.LENGTH_SHORT).show()
                         show()
                     }
@@ -142,6 +145,7 @@ class CraneBackupFolders(private val activity: Activity) {
                     backups.put(JSONObject().put("model", data.first).put("date", SimpleDateFormat("dd MMM yyyy, hh:mm a", Locale.getDefault()).format(Date())).put("text", data.second))
                     folder.put("backups", backups)
                     save(all)
+                    syncIfSignedIn()
                     Toast.makeText(activity, "Backup saved in SR " + folder.optString("sr"), Toast.LENGTH_LONG).show()
                 } else {
                     val text = backups.getJSONObject(which).optString("text")

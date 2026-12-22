@@ -153,15 +153,8 @@ class MainActivity : Activity() {
             setPadding(28, 30, 28, 30)
             setBackgroundColor(0xFF08090D.toInt())
         }
-        val brandMark = TextView(this).apply {
-            text = "H"
-            gravity = android.view.Gravity.CENTER
-            textSize = 76f
-            setTypeface(Typeface.create("sans-serif-black", Typeface.BOLD))
-            setTextColor(0xFFFFC928.toInt())
-            background = getDrawable(R.drawable.login_mark)
-        }
-        root.addView(brandMark, LinearLayout.LayoutParams(132, 132).apply { bottomMargin = 22 })
+        val brandMark = logoView(150)
+        root.addView(brandMark, LinearLayout.LayoutParams(156, 156).apply { bottomMargin = 18 })
         root.addView(TextView(this).apply {
             text = "HARYVO"
             textSize = 30f

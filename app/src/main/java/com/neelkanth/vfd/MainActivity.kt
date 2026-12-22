@@ -99,7 +99,51 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        showLogin()
+        showSplash()
+    }
+
+    private fun showSplash() {
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = android.view.Gravity.CENTER
+            setPadding(24, 24, 24, 24)
+            setBackgroundColor(0xFF050609.toInt())
+        }
+        val mark = logoView(240)
+        mark.alpha = 0f
+        mark.scaleX = 0.75f
+        mark.scaleY = 0.75f
+        root.addView(mark, LinearLayout.LayoutParams(260, 260))
+        val brand = TextView(this).apply {
+            text = "HARYVO"
+            textSize = 34f
+            letterSpacing = 0.18f
+            gravity = android.view.Gravity.CENTER
+            setTypeface(Typeface.create("sans-serif-black", Typeface.BOLD))
+            setTextColor(0xFFFFFFFF.toInt())
+            alpha = 0f
+        }
+        root.addView(brand)
+        root.addView(TextView(this).apply {
+            text = "UNIVERSAL VFD PROGRAMMER"
+            textSize = 12f
+            letterSpacing = 0.15f
+            gravity = android.view.Gravity.CENTER
+            setTextColor(0xFFFFC928.toInt())
+            setPadding(0, 8, 0, 0)
+        })
+        setContentView(root)
+        val anim = android.animation.AnimatorSet()
+        anim.playTogether(
+            android.animation.ObjectAnimator.ofFloat(mark, "alpha", 0f, 1f),
+            android.animation.ObjectAnimator.ofFloat(mark, "scaleX", 0.75f, 1f),
+            android.animation.ObjectAnimator.ofFloat(mark, "scaleY", 0.75f, 1f),
+            android.animation.ObjectAnimator.ofFloat(brand, "alpha", 0f, 1f)
+        )
+        anim.duration = 1100
+        anim.interpolator = android.view.animation.DecelerateInterpolator()
+        anim.start()
+        android.os.Handler(mainLooper).postDelayed({ if (!isFinishing) showLogin() }, 2100)
     }
 
     private fun showLogin() {

@@ -296,6 +296,16 @@ class MainActivity : Activity() {
         action("MANUAL") { openManual() }
         action("COMPARE") { Toast.makeText(this,"Select a model and use saved text backups for comparison. Live compare is not connected yet.",Toast.LENGTH_LONG).show() }
         root.addView(actions)
+        val toolsRow = LinearLayout(this).apply { orientation=LinearLayout.HORIZONTAL }
+        fun toolAction(label:String, fn:()->Unit) {
+            val b=Button(this).apply { text=label; textSize=10f; isAllCaps=false; setOnClickListener { fn() } }
+            toolsRow.addView(b, LinearLayout.LayoutParams(0,ViewGroup.LayoutParams.WRAP_CONTENT,1f))
+        }
+        toolAction("MOTOR CALC") { HaryvoTools.motorCalculator(this) }
+        toolAction("FAULTS") { HaryvoTools.faultLibrary(this) }
+        toolAction("ELECTRICAL") { HaryvoTools.electricalCalculator(this) }
+        toolAction("INSPECTION") { HaryvoTools.inspection(this) }
+        root.addView(toolsRow)
         val warning = TextView(this).apply { text="REFERENCE SETTINGS ONLY. Confirm every value and register address in the exact manufacturer manual before writing to a live drive."; textSize=12f; setTextColor(0xFF9B1C1C.toInt()); setPadding(8,8,8,8) }
         root.addView(warning)
         val scroll = ScrollView(this)

@@ -279,18 +279,23 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density + 0.5f).toInt()
+
     private fun showMainApp() {
         val bg = 0xFF080D16.toInt()
         val surface = 0xFF121C2B.toInt()
         val gold = 0xFFFFC928.toInt()
         val white = 0xFFF4F7FB.toInt()
         val muted = 0xFF9AA9BC.toInt()
-        val root = LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(18,18,18,10); setBackgroundColor(bg) }
+        val root = LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(dp(16),dp(12),dp(16),dp(10)); setBackgroundColor(bg); fitsSystemWindows=true }
+        window.statusBarColor = bg
+        window.navigationBarColor = bg
+        if (android.os.Build.VERSION.SDK_INT >= 30) window.setDecorFitsSystemWindows(true)
         val scroll = ScrollView(this)
         val content = LinearLayout(this).apply { orientation=LinearLayout.VERTICAL }
-        val header = LinearLayout(this).apply { orientation=LinearLayout.HORIZONTAL; gravity=android.view.Gravity.CENTER_VERTICAL; setPadding(0,4,0,18) }
-        header.addView(logoView(54), LinearLayout.LayoutParams(58,58))
-        val brand = LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(12,0,0,0) }
+        val header = LinearLayout(this).apply { orientation=LinearLayout.HORIZONTAL; gravity=android.view.Gravity.CENTER_VERTICAL; setPadding(0,dp(8),0,dp(20)) }
+        header.addView(logoView(54), LinearLayout.LayoutParams(dp(58),dp(58)))
+        val brand = LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(dp(12),0,0,0) }
         brand.addView(TextView(this).apply { text="HARYVO"; textSize=23f; letterSpacing=0.12f; setTypeface(Typeface.create("sans-serif-black",Typeface.BOLD)); setTextColor(white) })
         brand.addView(TextView(this).apply { text="UNIVERSAL VFD PROGRAMMER"; textSize=10f; letterSpacing=0.08f; setTextColor(gold) })
         header.addView(brand)
@@ -300,40 +305,42 @@ class MainActivity : Activity() {
             adapter=ArrayAdapter(this@MainActivity,android.R.layout.simple_spinner_dropdown_item,drives.map { "${it.brand} ${it.model} — ${it.application}" })
             setBackgroundColor(0xFFFFFFFF.toInt())
         }
-        content.addView(modelSpinner,LinearLayout.LayoutParams(-1,52))
+        content.addView(modelSpinner,LinearLayout.LayoutParams(-1,dp(52)))
         searchBox = EditText(this).apply {
             hint="Search parameter code or description"; setSingleLine(true); textSize=14f; setPadding(14,8,14,8)
             setTextColor(white); setHintTextColor(muted)
             background=android.graphics.drawable.GradientDrawable().apply { setColor(surface); cornerRadius=16f; setStroke(1,0xFF34445A.toInt()) }
         }
-        content.addView(searchBox,LinearLayout.LayoutParams(-1,50).apply { topMargin=10; bottomMargin=12 })
+        content.addView(searchBox,LinearLayout.LayoutParams(-1,dp(50)).apply { topMargin=dp(10); bottomMargin=dp(14) })
         fun makeButton(label:String, sub:String, fn:()->Unit) = Button(this).apply {
-            text="$label\n$sub"; isAllCaps=false; textSize=11f; setTypeface(null,Typeface.BOLD); setTextColor(white)
+            text="$label\n$sub"; isAllCaps=false; textSize=12f; setTypeface(null,Typeface.BOLD); setTextColor(white)
             gravity=android.view.Gravity.CENTER
+            minHeight=0; minimumHeight=0; includeFontPadding=false
+            setLineSpacing(dp(3).toFloat(),1f); setPadding(dp(8),dp(10),dp(8),dp(10)); stateListAnimator=null
             background=android.graphics.drawable.GradientDrawable().apply { setColor(surface); cornerRadius=18f; setStroke(1,0xFF34445A.toInt()) }
             setOnClickListener { fn() }
         }
         fun addRow(a:Button,b:Button) {
             val row=LinearLayout(this).apply { orientation=LinearLayout.HORIZONTAL }
-            row.addView(a,LinearLayout.LayoutParams(0,72,1f))
-            row.addView(b,LinearLayout.LayoutParams(0,72,1f).apply { leftMargin=8 })
-            content.addView(row,LinearLayout.LayoutParams(-1,76).apply { bottomMargin=8 })
+            row.addView(a,LinearLayout.LayoutParams(0,dp(76),1f))
+            row.addView(b,LinearLayout.LayoutParams(0,dp(76),1f).apply { leftMargin=dp(8) })
+            content.addView(row,LinearLayout.LayoutParams(-1,dp(84)).apply { bottomMargin=dp(8) })
         }
         addRow(makeButton("SAVE / COPY","Parameter backup") { copyBackup() },
             makeButton("CRANE FOLDERS","Saved records") { CraneBackupFolders(this).show { Pair(selected.brand+" "+selected.model,backupText()) } })
         addRow(makeButton("MANUAL","Find official manual") { openManual() },
             makeButton("COMPARE","Saved backup compare") { Toast.makeText(this,"Live drive compare is not connected yet.",Toast.LENGTH_LONG).show() })
-        content.addView(TextView(this).apply { text="ENGINEERING TOOLS"; textSize=12f; letterSpacing=0.1f; setTypeface(null,Typeface.BOLD); setTextColor(gold); setPadding(0,10,0,8) })
+        content.addView(TextView(this).apply { text="ENGINEERING TOOLS"; textSize=12f; letterSpacing=0.1f; setTypeface(null,Typeface.BOLD); setTextColor(gold); setPadding(0,dp(12),0,dp(10)) })
         addRow(makeButton("MOTOR CALCULATOR","HP • kW • RPM") { HaryvoTools.motorCalculator(this) },
             makeButton("FAULT LIBRARY","Starter fault guide") { HaryvoTools.faultLibrary(this) })
         addRow(makeButton("ELECTRICAL TOOLS","3-phase current") { HaryvoTools.electricalCalculator(this) },
             makeButton("INSPECTION","Checklist & report") { HaryvoTools.inspection(this) })
         content.addView(TextView(this).apply {
             text="REFERENCE DATA ONLY • Verify settings against the exact drive model, firmware and manufacturer manual before applying."
-            textSize=11f; setTextColor(0xFFFFB4A9.toInt()); setPadding(12,10,12,12)
+            textSize=12f; setTextColor(0xFFFFC5BC.toInt()); setPadding(dp(14),dp(12),dp(14),dp(14))
             background=android.graphics.drawable.GradientDrawable().apply { setColor(0xFF2A1A20.toInt()); cornerRadius=12f }
         })
-        content.addView(TextView(this).apply { text="PARAMETER RESULTS"; textSize=12f; letterSpacing=0.08f; setTypeface(null,Typeface.BOLD); setTextColor(gold); setPadding(0,14,0,8) })
+        content.addView(TextView(this).apply { text="PARAMETER RESULTS"; textSize=12f; letterSpacing=0.08f; setTypeface(null,Typeface.BOLD); setTextColor(gold); setPadding(0,dp(18),0,dp(10)) })
         listBox=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL }
         content.addView(listBox)
         scroll.addView(content)
@@ -357,10 +364,11 @@ class MainActivity : Activity() {
         visibleParams.forEach { p ->
             val card = TextView(this).apply {
                 text="${p.code}     VALUE: ${p.value}\n${p.description}"
-                textSize=14f; setTextColor(0xFF243B53.toInt()); setPadding(14,14,14,14)
-                setBackgroundColor(0xFFFFFFFF.toInt())
+                textSize=14f; setTextColor(0xFFE7EDF6.toInt()); setPadding(dp(16),dp(14),dp(16),dp(14))
+                setLineSpacing(dp(3).toFloat(),1f)
+                background=android.graphics.drawable.GradientDrawable().apply { setColor(0xFF121C2B.toInt()); cornerRadius=dp(14).toFloat(); setStroke(dp(1),0xFF34445A.toInt()) }
             }
-            val lp=LinearLayout.LayoutParams(-1,ViewGroup.LayoutParams.WRAP_CONTENT); lp.setMargins(0,5,0,5)
+            val lp=LinearLayout.LayoutParams(-1,ViewGroup.LayoutParams.WRAP_CONTENT); lp.setMargins(0,dp(5),0,dp(5))
             listBox.addView(card,lp)
         }
         if(visibleParams.isEmpty()) listBox.addView(TextView(this).apply { text="No matching parameter"; setPadding(12,12,12,12) })

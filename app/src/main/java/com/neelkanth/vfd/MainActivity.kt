@@ -105,30 +105,88 @@ class MainActivity : Activity() {
     private fun showLogin() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            gravity = android.view.Gravity.CENTER_HORIZONTAL
-            setPadding(28, 24, 28, 24)
-            setBackgroundColor(0xFF080808.toInt())
+            gravity = android.view.Gravity.CENTER
+            setPadding(28, 30, 28, 30)
+            setBackgroundColor(0xFF08090D.toInt())
         }
-        val logo = logoView(260)
-        root.addView(logo, LinearLayout.LayoutParams(-1, 0, 2f))
+        val brandMark = TextView(this).apply {
+            text = "H"
+            gravity = android.view.Gravity.CENTER
+            textSize = 76f
+            setTypeface(Typeface.create("sans-serif-black", Typeface.BOLD))
+            setTextColor(0xFFFFC928.toInt())
+            background = getDrawable(R.drawable.login_mark)
+        }
+        root.addView(brandMark, LinearLayout.LayoutParams(132, 132).apply { bottomMargin = 22 })
+        root.addView(TextView(this).apply {
+            text = "HARYVO"
+            textSize = 30f
+            letterSpacing = 0.16f
+            setTypeface(Typeface.create("sans-serif-black", Typeface.BOLD))
+            gravity = android.view.Gravity.CENTER
+            setTextColor(0xFFFFFFFF.toInt())
+        })
         root.addView(TextView(this).apply {
             text = "UNIVERSAL VFD PROGRAMMER"
-            textSize = 20f
-            setTypeface(null, Typeface.BOLD)
+            textSize = 12f
+            letterSpacing = 0.12f
             gravity = android.view.Gravity.CENTER
             setTextColor(0xFFFFC928.toInt())
-            setPadding(0, 12, 0, 20)
+            setPadding(0, 7, 0, 34)
         })
+        root.addView(TextView(this).apply {
+            text = "WELCOME BACK"
+            textSize = 18f
+            setTypeface(null, Typeface.BOLD)
+            gravity = android.view.Gravity.CENTER
+            setTextColor(0xFFFFFFFF.toInt())
+        })
+        root.addView(TextView(this).apply {
+            text = "Enter your access password to continue"
+            textSize = 13f
+            gravity = android.view.Gravity.CENTER
+            setTextColor(0xFF9BA3AF.toInt())
+            setPadding(0, 7, 0, 24)
+        })
+        val field = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER_VERTICAL
+            background = getDrawable(R.drawable.login_input_bg)
+            setPadding(14, 2, 12, 2)
+        }
         val password = EditText(this).apply {
-            hint = "Enter App Password"
+            hint = "App Password"
             setSingleLine(true)
             inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
             setTextColor(0xFFFFFFFF.toInt())
-            setHintTextColor(0xFFBBBBBB.toInt())
+            setHintTextColor(0xFF858B98.toInt())
+            textSize = 16f
+            background = null
+            setPadding(4, 14, 4, 14)
         }
-        root.addView(password, LinearLayout.LayoutParams(-1, ViewGroup.LayoutParams.WRAP_CONTENT))
-        val login = Button(this).apply {
-            text = "UNLOCK"
+        field.addView(password, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        val showHide = TextView(this).apply {
+            text = "SHOW"
+            textSize = 12f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(0xFFFFC928.toInt())
+            setPadding(12, 16, 4, 16)
+            setOnClickListener {
+                val visible = password.inputType == android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
+                password.inputType = if (visible) android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD else android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
+                text = if (visible) "SHOW" else "HIDE"
+                password.setSelection(password.text.length)
+            }
+        }
+        field.addView(showHide)
+        root.addView(field, LinearLayout.LayoutParams(-1, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = 18 })
+        root.addView(Button(this).apply {
+            text = "UNLOCK  →"
+            isAllCaps = false
+            textSize = 16f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(0xFF111111.toInt())
+            background = getDrawable(R.drawable.login_button_bg)
             setOnClickListener {
                 val digest = java.security.MessageDigest.getInstance("SHA-256")
                     .digest(password.text.toString().toByteArray(Charsets.UTF_8))
@@ -140,14 +198,14 @@ class MainActivity : Activity() {
                     Toast.makeText(this@MainActivity, "Incorrect password", Toast.LENGTH_SHORT).show()
                 }
             }
-        }
-        root.addView(login, LinearLayout.LayoutParams(-1, ViewGroup.LayoutParams.WRAP_CONTENT))
+        }, LinearLayout.LayoutParams(-1, 54))
         root.addView(TextView(this).apply {
-            text = "HARYVO • Secure Access"
-            textSize = 12f
+            text = "SECURE ACCESS  •  HARYVO"
+            textSize = 10f
+            letterSpacing = 0.12f
             gravity = android.view.Gravity.CENTER
-            setTextColor(0xFFFFC928.toInt())
-            setPadding(0, 20, 0, 0)
+            setTextColor(0xFF737987.toInt())
+            setPadding(0, 34, 0, 0)
         })
         setContentView(root)
     }

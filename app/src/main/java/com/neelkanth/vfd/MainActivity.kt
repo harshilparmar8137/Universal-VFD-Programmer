@@ -300,12 +300,58 @@ class MainActivity : Activity() {
         brand.addView(TextView(this).apply { text="UNIVERSAL VFD PROGRAMMER"; textSize=10f; letterSpacing=0.08f; setTextColor(gold) })
         header.addView(brand)
         content.addView(header)
-        content.addView(TextView(this).apply { text="DRIVE PARAMETER LIBRARY"; textSize=12f; letterSpacing=0.1f; setTypeface(null,Typeface.BOLD); setTextColor(gold); setPadding(0,6,0,8) })
+        content.addView(TextView(this).apply {
+            text="⚙  DRIVE SETUP"
+            textSize=13f; letterSpacing=0.1f; setTypeface(null,Typeface.BOLD)
+            setTextColor(gold); setPadding(0,dp(6),0,dp(10))
+        })
         modelSpinner = Spinner(this).apply {
-            adapter=ArrayAdapter(this@MainActivity,android.R.layout.simple_spinner_dropdown_item,drives.map { "${it.brand} ${it.model} — ${it.application}" })
-            setBackgroundColor(0xFFFFFFFF.toInt())
+            val driveAdapter = object : BaseAdapter() {
+                override fun getCount() = drives.size
+                override fun getItem(position: Int) = drives[position]
+                override fun getItemId(position: Int) = position.toLong()
+                private fun makeItem(position: Int, dropdown: Boolean): android.view.View {
+                    val item = drives[position]
+                    val row = LinearLayout(this@MainActivity).apply {
+                        orientation = LinearLayout.HORIZONTAL
+                        gravity = android.view.Gravity.CENTER_VERTICAL
+                        setPadding(dp(14), dp(10), dp(14), dp(10))
+                        background = android.graphics.drawable.GradientDrawable().apply {
+                            setColor(0xFF121C2B.toInt())
+                            cornerRadius = dp(12).toFloat()
+                            setStroke(dp(1), 0xFF34445A.toInt())
+                        }
+                    }
+                    row.addView(TextView(this@MainActivity).apply {
+                        text = "⚡"; textSize = 20f; setTextColor(0xFFFFC928.toInt())
+                        gravity = android.view.Gravity.CENTER
+                    }, LinearLayout.LayoutParams(dp(36), dp(40)))
+                    val labels = LinearLayout(this@MainActivity).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(8),0,0,0) }
+                    labels.addView(TextView(this@MainActivity).apply {
+                        text = "${item.brand}  ${item.model}"
+                        textSize = 15f; setTypeface(null, Typeface.BOLD); setTextColor(0xFFF4F7FB.toInt())
+                    })
+                    labels.addView(TextView(this@MainActivity).apply {
+                        text = item.application; textSize = 11f; setTextColor(0xFF9AA9BC.toInt())
+                    })
+                    row.addView(labels, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                    if (!dropdown) row.addView(TextView(this@MainActivity).apply {
+                        text = "▾"; textSize = 22f; setTextColor(0xFFFFC928.toInt())
+                        gravity = android.view.Gravity.CENTER
+                    })
+                    return row
+                }
+                override fun getView(position: Int, convertView: android.view.View?, parent: android.view.ViewGroup?) = makeItem(position, false)
+                override fun getDropDownView(position: Int, convertView: android.view.View?, parent: android.view.ViewGroup?) = makeItem(position, true)
+            }
+            adapter = driveAdapter
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(0xFF121C2B.toInt()); cornerRadius = dp(14).toFloat()
+                setStroke(dp(1), 0xFFFFC928.toInt())
+            }
+            dropDownVerticalOffset = dp(6)
         }
-        content.addView(modelSpinner,LinearLayout.LayoutParams(-1,dp(52)))
+        content.addView(modelSpinner,LinearLayout.LayoutParams(-1,dp(68)))
         searchBox = EditText(this).apply {
             hint="Search parameter code or description"; setSingleLine(true); textSize=14f; setPadding(14,8,14,8)
             setTextColor(white); setHintTextColor(muted)

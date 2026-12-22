@@ -172,7 +172,7 @@ class MainActivity : Activity() {
             setTextColor(0xFFFFC928.toInt())
             setPadding(12, 16, 4, 16)
             setOnClickListener {
-                val visible = password.inputType == android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
+                val visible = (password.inputType and android.text.InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD) != 0
                 password.inputType = if (visible) android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD else android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
                 text = if (visible) "SHOW" else "HIDE"
                 password.setSelection(password.text.length)

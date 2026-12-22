@@ -99,6 +99,71 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        showLogin()
+    }
+
+    private fun showLogin() {
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = android.view.Gravity.CENTER_HORIZONTAL
+            setPadding(28, 24, 28, 24)
+            setBackgroundColor(0xFF080808.toInt())
+        }
+        val logo = logoView(260)
+        root.addView(logo, LinearLayout.LayoutParams(-1, 0, 2f))
+        root.addView(TextView(this).apply {
+            text = "UNIVERSAL VFD PROGRAMMER"
+            textSize = 20f
+            setTypeface(null, Typeface.BOLD)
+            gravity = android.view.Gravity.CENTER
+            setTextColor(0xFFFFC928.toInt())
+            setPadding(0, 12, 0, 20)
+        })
+        val password = EditText(this).apply {
+            hint = "Enter App Password"
+            setSingleLine(true)
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
+            setTextColor(0xFFFFFFFF.toInt())
+            setHintTextColor(0xFFBBBBBB.toInt())
+        }
+        root.addView(password, LinearLayout.LayoutParams(-1, ViewGroup.LayoutParams.WRAP_CONTENT))
+        val login = Button(this).apply {
+            text = "UNLOCK"
+            setOnClickListener {
+                val digest = java.security.MessageDigest.getInstance("SHA-256")
+                    .digest(password.text.toString().toByteArray(Charsets.UTF_8))
+                    .joinToString("") { "%02x".format(it) }
+                if (digest == "04ecacfab141f88b0bae046d6da4e30f02ac6efa0dcfca8a67977b770752e94b") {
+                    showMainApp()
+                } else {
+                    password.text.clear()
+                    Toast.makeText(this@MainActivity, "Incorrect password", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+        root.addView(login, LinearLayout.LayoutParams(-1, ViewGroup.LayoutParams.WRAP_CONTENT))
+        root.addView(TextView(this).apply {
+            text = "HARYVO • Secure Access"
+            textSize = 12f
+            gravity = android.view.Gravity.CENTER
+            setTextColor(0xFFFFC928.toInt())
+            setPadding(0, 20, 0, 0)
+        })
+        setContentView(root)
+    }
+
+    private fun logoView(heightDp: Int): ImageView {
+        val bytes = assets.open("haryvo_logo.webp.b64").bufferedReader().use { it.readText() }
+        val bitmap = android.graphics.BitmapFactory.decodeByteArray(android.util.Base64.decode(bytes, android.util.Base64.DEFAULT), 0,
+            android.util.Base64.decode(bytes, android.util.Base64.DEFAULT).size)
+        return ImageView(this).apply {
+            setImageBitmap(bitmap)
+            scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+            adjustViewBounds = true
+        }
+    }
+
+    private fun showMainApp() {
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(20,20,20,12); setBackgroundColor(0xFFF4F6F8.toInt()) }
         val title = TextView(this).apply { text = "UNIVERSAL VFD PROGRAMMER"; textSize=21f; setTypeface(null,Typeface.BOLD); setTextColor(0xFF102A43.toInt()) }
         root.addView(title)

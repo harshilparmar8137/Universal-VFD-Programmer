@@ -152,14 +152,35 @@ class MainActivity : Activity() {
         setContentView(root)
     }
 
-    private fun logoView(heightDp: Int): ImageView {
-        val bytes = assets.open("haryvo_logo.webp.b64").bufferedReader().use { it.readText() }
-        val bitmap = android.graphics.BitmapFactory.decodeByteArray(android.util.Base64.decode(bytes, android.util.Base64.DEFAULT), 0,
-            android.util.Base64.decode(bytes, android.util.Base64.DEFAULT).size)
-        return ImageView(this).apply {
-            setImageBitmap(bitmap)
-            scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
-            adjustViewBounds = true
+    private fun logoView(heightDp: Int): android.view.View {
+        return object : android.view.View(this) {
+            private val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+            override fun onDraw(canvas: android.graphics.Canvas) {
+                super.onDraw(canvas)
+                val w = width.toFloat(); val h = height.toFloat()
+                canvas.drawColor(0xFF080808.toInt())
+                p.style = android.graphics.Paint.Style.STROKE
+                p.strokeWidth = 5f
+                p.color = 0xFFFFC928.toInt()
+                canvas.drawRoundRect(12f, 12f, w-12f, h-12f, 36f, 36f, p)
+                p.style = android.graphics.Paint.Style.FILL
+                p.textAlign = android.graphics.Paint.Align.CENTER
+                p.typeface = Typeface.create("sans-serif-black", Typeface.BOLD)
+                p.textSize = h*0.38f
+                p.color = 0xFFFFFFFF.toInt()
+                canvas.drawText("H", w/2f, h*0.53f, p)
+                p.color = 0xFFFFC928.toInt()
+                p.textSize = h*0.10f
+                canvas.drawText("HARYVO", w/2f, h*0.76f, p)
+                p.style = android.graphics.Paint.Style.STROKE
+                p.strokeWidth = 4f
+                val cx=w/2f; val cy=h*0.25f
+                canvas.drawArc(cx-38f,cy-20f,cx+38f,cy+56f,205f,130f,false,p)
+                canvas.drawArc(cx-26f,cy-8f,cx+26f,cy+44f,205f,130f,false,p)
+                canvas.drawArc(cx-12f,cy+5f,cx+12f,cy+29f,205f,130f,false,p)
+                p.style = android.graphics.Paint.Style.FILL
+                canvas.drawCircle(cx,cy+25f,5f,p)
+            }
         }
     }
 

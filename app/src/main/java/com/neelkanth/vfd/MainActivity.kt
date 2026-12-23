@@ -380,7 +380,11 @@ class MainActivity : Activity() {
         addRow(makeButton("MOTOR CALCULATOR","HP • kW • RPM") { HaryvoTools.motorCalculator(this) },
             makeButton("FAULT LIBRARY","Starter fault guide") { HaryvoTools.faultLibrary(this) })
         addRow(makeButton("ELECTRICAL TOOLS","3-phase current") { HaryvoTools.electricalCalculator(this) },
-            makeButton("INSPECTION","Checklist & report") { HaryvoTools.inspection(this) })
+            makeButton("INSPECTION","Crane checklist & report") { VfdAdvancedModules(this).inspection() })
+        addRow(makeButton("ALL DRIVES","SR.No & deep details") { VfdAdvancedModules(this).allDrives() },
+            makeButton("DBR SELECTION","Drive SR.No → DBR calculation") { VfdAdvancedModules(this).dbrSelection() })
+        addRow(makeButton("SETTINGS","App preferences & language") { VfdAdvancedModules(this).settings() },
+            makeButton("DRIVE MANUAL","Open official model manual search") { openManual() })
         content.addView(TextView(this).apply {
             text="REFERENCE DATA ONLY • Verify settings against the exact drive model, firmware and manufacturer manual before applying."
             textSize=12f; setTextColor(0xFFFFC5BC.toInt()); setPadding(dp(14),dp(12),dp(14),dp(14))

@@ -12,6 +12,12 @@
           "package_name": "com.neelkanth.vfd"
         }
       },
+      "oauth_client": [
+        {
+          "client_id": "147644831469-3hrd7thk61tu0pa0ai2eh8jniis1o0lh.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyDlvFHx4YaTjlFq9ftqvTlsW6lV61q513Y"
@@ -19,7 +25,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "147644831469-3hrd7thk61tu0pa0ai2eh8jniis1o0lh.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }

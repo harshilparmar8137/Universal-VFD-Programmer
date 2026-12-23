@@ -10,11 +10,13 @@ import android.graphics.Typeface
 import android.net.Uri
 import android.view.ViewGroup
 import android.widget.*
+import com.google.firebase.auth.FirebaseAuth
 
 data class Param(val code:String, val value:String, val description:String)
 data class Drive(val brand:String, val model:String, val application:String, val params:List<Param>)
 
 class MainActivity : Activity() {
+    private val firebaseAuth: FirebaseAuth by lazy { FirebaseAuth.getInstance() }
     private val drives = listOf(
         Drive("ABB","ACS380","Hoist / Crane", listOf(
             Param("96.06","Factory reset","Restore defaults – verify exact reset procedure in ABB manual"),
@@ -185,6 +187,17 @@ class MainActivity : Activity() {
             setTextColor(0xFF9BA3AF.toInt())
             setPadding(0, 7, 0, 24)
         })
+        val email = EditText(this).apply {
+            hint = "Username / Email"
+            setSingleLine(true)
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
+            setTextColor(0xFFFFFFFF.toInt())
+            setHintTextColor(0xFF858B98.toInt())
+            textSize = 16f
+            background = getDrawable(R.drawable.login_input_bg)
+            setPadding(18, 14, 18, 14)
+        }
+        root.addView(email, LinearLayout.LayoutParams(-1, 54).apply { bottomMargin = 12 })
         val field = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = android.view.Gravity.CENTER_VERTICAL
@@ -225,17 +238,46 @@ class MainActivity : Activity() {
             setTextColor(0xFF111111.toInt())
             background = getDrawable(R.drawable.login_button_bg)
             setOnClickListener {
-                val digest = java.security.MessageDigest.getInstance("SHA-256")
-                    .digest(password.text.toString().toByteArray(Charsets.UTF_8))
-                    .joinToString("") { "%02x".format(it) }
-                if (digest == "04ecacfab141f88b0bae046d6da4e30f02ac6efa0dcfca8a67977b770752e94b") {
-                    showMainApp()
-                } else {
-                    password.text.clear()
-                    Toast.makeText(this@MainActivity, "Incorrect password", Toast.LENGTH_SHORT).show()
+                val user = email.text.toString().trim()
+                val pass = password.text.toString()
+                if (user.isBlank() || pass.isBlank()) {
+                    Toast.makeText(this@MainActivity, "Enter username/email and password", Toast.LENGTH_LONG).show()
+                    return@setOnClickListener
                 }
+                isEnabled = false
+                firebaseAuth.signInWithEmailAndPassword(user, pass)
+                    .addOnCompleteListener { task ->
+                        isEnabled = true
+                        if (task.isSuccessful && firebaseAuth.currentUser != null) {
+                            showMainApp()
+                        } else {
+                            password.text.clear()
+                            Toast.makeText(this@MainActivity,
+                                task.exception?.localizedMessage ?: "Login failed. Check account and password.",
+                                Toast.LENGTH_LONG).show()
+                        }
+                    }
             }
         }, LinearLayout.LayoutParams(-1, 54))
+        root.addView(TextView(this).apply {
+            text = "Forgot password?"
+            textSize = 13f
+            gravity = android.view.Gravity.END
+            setTextColor(0xFFFFC928.toInt())
+            setPadding(0, 14, 0, 4)
+            setOnClickListener {
+                val address = email.text.toString().trim()
+                if (address.isBlank()) {
+                    Toast.makeText(this@MainActivity, "Enter your registered email first", Toast.LENGTH_LONG).show()
+                } else {
+                    firebaseAuth.sendPasswordResetEmail(address).addOnCompleteListener { task ->
+                        Toast.makeText(this@MainActivity,
+                            if (task.isSuccessful) "Password reset email sent" else (task.exception?.localizedMessage ?: "Unable to send reset email"),
+                            Toast.LENGTH_LONG).show()
+                    }
+                }
+            }
+        })
         root.addView(TextView(this).apply {
             text = "SECURE ACCESS  •  HARYVO"
             textSize = 10f

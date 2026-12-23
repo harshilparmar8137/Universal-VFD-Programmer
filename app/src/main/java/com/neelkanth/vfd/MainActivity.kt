@@ -385,6 +385,8 @@ class MainActivity : Activity() {
             makeButton("DBR SELECTION","Drive SR.No → DBR calculation") { VfdAdvancedModules(this).dbrSelection() })
         addRow(makeButton("SETTINGS","App preferences & language") { VfdAdvancedModules(this).settings() },
             makeButton("DRIVE MANUAL","Open official model manual search") { openManual() })
+        addRow(makeButton("HARYVO FULL SUITE","Projects • Manuals • Library • QR • Users") { HaryvoSuiteModules(this).openSuite() },
+            makeButton("PROJECT / CRANE","Customer • SR No. • Status") { HaryvoSuiteModules(this).openSuite() })
         content.addView(TextView(this).apply {
             text="REFERENCE DATA ONLY • Verify settings against the exact drive model, firmware and manufacturer manual before applying."
             textSize=12f; setTextColor(0xFFFFC5BC.toInt()); setPadding(dp(14),dp(12),dp(14),dp(14))
